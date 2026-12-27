@@ -405,11 +405,44 @@ table.tbl tr:hover td{background:#fffdf4}
    back into normal flow, pushing the names below the artwork. */
 .imgframed .inv-hero>.wv-imgframe,.imgframed .pp-in>.wv-imgframe{position:absolute;inset:0;z-index:0}
 .imgframed .inv-hero>*:not(.wv-imgframe),.imgframed .pp-in>*:not(.wv-imgframe){position:relative;z-index:2}
-.imgframed .inv-hero{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:17% 16% 14%;min-height:min(132vw,600px)}
-.imgframed .inv-hero .countdown{margin:16px 0 2px;align-self:center}
+/* Per-frame safe zones for the realistic photo frames. --sf-t/--sf-b/--sf-x
+   are the hero paddings that keep every line of hero content (names, date
+   line, message AND the countdown) inside the artwork's clean centre.
+   They come from the decorative border bands measured on the actual
+   artworks (fractions of the image; top/bottom converted through its
+   640:886 aspect and the real hero content height). The px twins cap the
+   percentages once the hero reaches its 460px max width on wide screens,
+   because CSS % padding resolves against the parent, not the hero. */
+.tscope[data-frame="real-gold-arch"]{--sf-t:47%;--sf-tx:216px;--sf-b:22%;--sf-bx:101px;--sf-x:18%;--sf-xx:83px}
+.tscope[data-frame="real-maroon-velvet"]{--sf-t:29%;--sf-tx:133px;--sf-b:22%;--sf-bx:101px;--sf-x:21%;--sf-xx:97px}
+.tscope[data-frame="real-floral"]{--sf-t:37%;--sf-tx:170px;--sf-b:32%;--sf-bx:147px;--sf-x:26%;--sf-xx:120px}
+.tscope[data-frame="real-peacock"]{--sf-t:28%;--sf-tx:129px;--sf-b:21%;--sf-bx:97px;--sf-x:25%;--sf-xx:115px}
+.tscope[data-frame="real-ivory-floral"]{--sf-t:32%;--sf-tx:147px;--sf-b:31%;--sf-bx:143px;--sf-x:17%;--sf-xx:78px}
+.tscope[data-frame="real-royal-red"]{--sf-t:27%;--sf-tx:124px;--sf-b:24%;--sf-bx:110px;--sf-x:23%;--sf-xx:106px}
+.imgframed .inv-hero{display:flex;flex-direction:column;align-items:center;justify-content:center;width:min(100%,460px);margin:14px auto 0;padding:min(var(--sf-t,20%),var(--sf-tx,92px)) min(var(--sf-x,16%),var(--sf-xx,74px)) min(var(--sf-b,16%),var(--sf-bx,74px))}
+.imgframed .inv-hero .countdown{margin:14px 0 0;align-self:center;width:100%;flex-wrap:nowrap;gap:8px}
+.imgframed .inv-hero .cd{flex:1 1 0;min-width:0;padding:9px 2px 7px;border-radius:11px}
+.imgframed .inv-hero .cd b{font-size:clamp(19px,5.6vw,27px)}
+.imgframed .inv-hero .cd span{font-size:7.5px;letter-spacing:.5px}
+.imgframed .inv-names{font-size:clamp(26px,7.4vw,38px);margin:6px 0 3px}
+.imgframed .inv-sub{font-size:14.5px;line-height:1.45}
+.imgframed .inv-msg{font-size:15.5px;line-height:1.5;margin-top:10px}
+.imgframed .inv-hero .om{font-size:23px}
+.imgframed .inv-hero .lang-toggle{margin-top:10px}
 .imgframed .inv-names,.imgframed .inv-sub,.imgframed .inv-msg,.imgframed .om{text-shadow:0 1px 0 rgba(255,253,247,.92),0 0 16px rgba(255,253,247,.6)}
-.imgframed .pp-in{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16% 15% 12%;min-height:368px}
+.imgframed .pp-in{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:var(--sf-t,18%) var(--sf-x,15%) var(--sf-b,14%);min-height:368px}
+.imgframed .pp-names{font-size:17px}
+.imgframed .pp-cds{width:100%;gap:5px}
+.imgframed .pp-cd{flex:1 1 0;min-width:0;width:auto}
+.imgframed .pp-ev{width:100%}
 .imgframed .pp-names,.imgframed .pp-sub{text-shadow:0 1px 0 rgba(255,253,247,.92),0 0 10px rgba(255,253,247,.6)}
+/* Any other framed public page (CSS / divine / 3D frames): the countdown
+   stays on one row, sized to the container and clear of the fixed page
+   frame, and the hero text keeps a margin from the frame's side borders. */
+.tscope:not(.imgframed) .inv-hero{padding-left:20px;padding-right:20px}
+.tscope:not(.imgframed) .countdown{flex-wrap:nowrap;width:calc(100% - 12px);max-width:452px;margin-left:auto;margin-right:auto}
+.tscope:not(.imgframed) .cd{flex:1 1 0;min-width:0}
+@media(max-width:480px){.tscope:not(.imgframed) .cd{padding:10px 2px 8px}.tscope:not(.imgframed) .cd b{font-size:23px}.tscope:not(.imgframed) .cd span{font-size:9px;letter-spacing:1.1px}}
 .wv-framefx.plainfx{border:2px solid var(--wv-a,#d4af37)}
 .fpick-screen .fpick-frameimg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block}
 .fpick-screen.has-frameimg .fpick-names{position:relative;z-index:1;margin-top:38px;text-shadow:0 1px 0 #fffdf7}
@@ -2056,34 +2089,34 @@ table.tbl tr:hover td{background:#fffdf4}
      RSVP answers (guests' eventResponses map) can point at it. */
   var EVENT_PRESET_GROUPS = [
     { label:'Pre-wedding ceremonies', items:[
-      { id:'engagement', name:'Engagement / Ring Ceremony', nameTe:'నిశ్చితార్థం', descEn:'The couple exchanges rings and the families formally announce the wedding.', descTe:'వరుడు, వధువు ఉంగరాలు మార్చుకుని వివాహాన్ని అధికారికంగా ప్రకటించే వేడుక.' },
-      { id:'roka', name:'Roka / Nischitartham', nameTe:'నిశ్చితార్థం', descEn:'A traditional blessing ceremony where the elders confirm the match and exchange gifts.', descTe:'పెద్దలు ఆశీర్వదించి, బహుమతులు మార్చుకుని సంబంధాన్ని ఖరారు చేసే వేడుక.' },
-      { id:'mehndi', name:'Mehndi', nameTe:'మెహందీ (గోరింటాకు)', descEn:'Henna is applied to the bride\u2019s hands amid music, colour and celebration.', descTe:'వధువు చేతులకు గోరింటాకు పెట్టి, పాటలతో జరుపుకునే వేడుక.' },
-      { id:'haldi', name:'Haldi', nameTe:'హల్దీ (పసుపు)', descEn:'Turmeric paste is applied to the bride and groom for blessings and a wedding glow.', descTe:'వధూవరులకు పసుపు రాసి ఆశీర్వదించే సంప్రదాయ వేడుక.' },
-      { id:'sangeet', name:'Sangeet', nameTe:'సంగీత్', descEn:'An evening of music, dance performances and family fun.', descTe:'పాటలు, నృత్యాలతో కుటుంబమంతా ఆనందించే సాయంత్రం వేడుక.' },
-      { id:'cocktail', name:'Cocktail Party', nameTe:'కాక్‌టెయిల్ పార్టీ', descEn:'A relaxed evening of drinks, dinner and dancing before the big day.', descTe:'వివాహానికి ముందు భోజనం, సంగీతంతో జరిగే ఆనంద వేడుక.' },
-      { id:'welcome-dinner', name:'Welcome Dinner', nameTe:'స్వాగత విందు', descEn:'A dinner to welcome out-of-town guests and both families.', descTe:'దూరప్రాంత అతిథులను, రెండు కుటుంబాలను స్వాగతించే విందు.' },
-      { id:'bridal-shower', name:'Bridal Shower', nameTe:'వధువు వేడుక', descEn:'A celebration for the bride with gifts, games and her closest friends.', descTe:'వధువు కోసం స్నేహితులతో బహుమతులు, ఆటలతో జరిగే వేడుక.' }
+      { id:'engagement', defaultPhotos:['assets/events/engagement/1.jpg','assets/events/engagement/2.jpg'], name:'Engagement / Ring Ceremony', nameTe:'నిశ్చితార్థం', descEn:'The couple exchanges rings and the families formally announce the wedding.', descTe:'వరుడు, వధువు ఉంగరాలు మార్చుకుని వివాహాన్ని అధికారికంగా ప్రకటించే వేడుక.' },
+      { id:'roka', defaultPhotos:['assets/events/roka/1.jpg','assets/events/roka/2.jpg'], name:'Roka / Nischitartham', nameTe:'నిశ్చితార్థం', descEn:'A traditional blessing ceremony where the elders confirm the match and exchange gifts.', descTe:'పెద్దలు ఆశీర్వదించి, బహుమతులు మార్చుకుని సంబంధాన్ని ఖరారు చేసే వేడుక.' },
+      { id:'mehndi', defaultPhotos:['assets/events/mehndi/1.jpg','assets/events/mehndi/2.jpg'], name:'Mehndi', nameTe:'మెహందీ (గోరింటాకు)', descEn:'Henna is applied to the bride\u2019s hands amid music, colour and celebration.', descTe:'వధువు చేతులకు గోరింటాకు పెట్టి, పాటలతో జరుపుకునే వేడుక.' },
+      { id:'haldi', defaultPhotos:['assets/events/haldi/1.jpg','assets/events/haldi/2.jpg'], name:'Haldi', nameTe:'హల్దీ (పసుపు)', descEn:'Turmeric paste is applied to the bride and groom for blessings and a wedding glow.', descTe:'వధూవరులకు పసుపు రాసి ఆశీర్వదించే సంప్రదాయ వేడుక.' },
+      { id:'sangeet', defaultPhotos:['assets/events/sangeet/1.jpg','assets/events/sangeet/2.jpg'], name:'Sangeet', nameTe:'సంగీత్', descEn:'An evening of music, dance performances and family fun.', descTe:'పాటలు, నృత్యాలతో కుటుంబమంతా ఆనందించే సాయంత్రం వేడుక.' },
+      { id:'cocktail', defaultPhotos:['assets/events/cocktail/1.jpg','assets/events/cocktail/2.jpg'], name:'Cocktail Party', nameTe:'కాక్‌టెయిల్ పార్టీ', descEn:'A relaxed evening of drinks, dinner and dancing before the big day.', descTe:'వివాహానికి ముందు భోజనం, సంగీతంతో జరిగే ఆనంద వేడుక.' },
+      { id:'welcome-dinner', defaultPhotos:['assets/events/welcome-dinner/1.jpg','assets/events/welcome-dinner/2.jpg'], name:'Welcome Dinner', nameTe:'స్వాగత విందు', descEn:'A dinner to welcome out-of-town guests and both families.', descTe:'దూరప్రాంత అతిథులను, రెండు కుటుంబాలను స్వాగతించే విందు.' },
+      { id:'bridal-shower', defaultPhotos:['assets/events/bridal-shower/1.jpg','assets/events/bridal-shower/2.jpg'], name:'Bridal Shower', nameTe:'వధువు వేడుక', descEn:'A celebration for the bride with gifts, games and her closest friends.', descTe:'వధువు కోసం స్నేహితులతో బహుమతులు, ఆటలతో జరిగే వేడుక.' }
     ]},
     { label:'Telugu wedding ceremonies', items:[
-      { id:'pellikuthuru', name:'Pellikuthuru', nameTe:'పెళ్ళికూతురు', descEn:'The bride is ceremonially prepared and blessed ahead of the wedding.', descTe:'వివాహానికి ముందు వధువును సిద్ధం చేసి ఆశీర్వదించే వేడుక.' },
-      { id:'pellikoduku', name:'Pellikoduku', nameTe:'పెళ్ళికొడుకు', descEn:'The groom is ceremonially prepared and blessed ahead of the wedding.', descTe:'వివాహానికి ముందు వరుడిని సిద్ధం చేసి ఆశీర్వదించే వేడుక.' },
-      { id:'mangala-snanam', name:'Mangala Snanam', nameTe:'మంగళ స్నానం', descEn:'The sacred ceremonial bath of the bride and groom on the wedding morning.', descTe:'వివాహ దినం ఉదయం వధూవరులు చేసే పవిత్ర స్నానం.' },
-      { id:'ganesh-puja', name:'Ganesh Puja', nameTe:'గణేశ పూజ', descEn:'Prayers to Lord Ganesh to bless the wedding and remove all obstacles.', descTe:'వివాహం నిర్విఘ్నంగా జరగాలని చేసే గణేశ పూజ.' },
-      { id:'kashi-yatra', name:'Kashi Yatra', nameTe:'కాశీ యాత్ర', descEn:'The playful ritual where the groom pretends to leave for Kashi and is welcomed back.', descTe:'వరుడు కాశీకి వెళ్తానని నటించి, తిరిగి స్వాగతం పొందే సరదా కార్యక్రమం.' },
-      { id:'jeelakarra-bellam', name:'Jeelakarra Bellam', nameTe:'జీలకర్ర బెల్లం', descEn:'The couple places jeera-jaggery paste on each other\u2019s heads — an inseparable bond.', descTe:'వధూవరులు ఒకరిపై ఒకరు జీలకర్ర బెల్లం పెట్టుకునే ముఖ్య ఘట్టం.' },
-      { id:'talambralu', name:'Talambralu', nameTe:'తలంబ్రాలు', descEn:'The couple joyfully showers each other with turmeric-dyed rice.', descTe:'వధూవరులు ఆనందంగా తలంబ్రాలు పోసుకునే వేడుక.' },
-      { id:'muhurtham', name:'Wedding Muhurtham', nameTe:'వివాహ ముహూర్తం', descEn:'The main wedding ceremony at the auspicious muhurtham time.', descTe:'శుభ ముహూర్తంలో జరిగే ప్రధాన వివాహ వేడుక.' }
+      { id:'pellikuthuru', defaultPhotos:['assets/events/pellikuthuru/1.jpg','assets/events/pellikuthuru/2.jpg'], name:'Pellikuthuru', nameTe:'పెళ్ళికూతురు', descEn:'The bride is ceremonially prepared and blessed ahead of the wedding.', descTe:'వివాహానికి ముందు వధువును సిద్ధం చేసి ఆశీర్వదించే వేడుక.' },
+      { id:'pellikoduku', defaultPhotos:['assets/events/pellikoduku/1.jpg','assets/events/pellikoduku/2.jpg'], name:'Pellikoduku', nameTe:'పెళ్ళికొడుకు', descEn:'The groom is ceremonially prepared and blessed ahead of the wedding.', descTe:'వివాహానికి ముందు వరుడిని సిద్ధం చేసి ఆశీర్వదించే వేడుక.' },
+      { id:'mangala-snanam', defaultPhotos:['assets/events/mangala-snanam/1.jpg','assets/events/mangala-snanam/2.jpg'], name:'Mangala Snanam', nameTe:'మంగళ స్నానం', descEn:'The sacred ceremonial bath of the bride and groom on the wedding morning.', descTe:'వివాహ దినం ఉదయం వధూవరులు చేసే పవిత్ర స్నానం.' },
+      { id:'ganesh-puja', defaultPhotos:['assets/events/ganesh-puja/1.jpg','assets/events/ganesh-puja/2.jpg'], name:'Ganesh Puja', nameTe:'గణేశ పూజ', descEn:'Prayers to Lord Ganesh to bless the wedding and remove all obstacles.', descTe:'వివాహం నిర్విఘ్నంగా జరగాలని చేసే గణేశ పూజ.' },
+      { id:'kashi-yatra', defaultPhotos:['assets/events/kashi-yatra/1.jpg','assets/events/kashi-yatra/2.jpg'], name:'Kashi Yatra', nameTe:'కాశీ యాత్ర', descEn:'The playful ritual where the groom pretends to leave for Kashi and is welcomed back.', descTe:'వరుడు కాశీకి వెళ్తానని నటించి, తిరిగి స్వాగతం పొందే సరదా కార్యక్రమం.' },
+      { id:'jeelakarra-bellam', defaultPhotos:['assets/events/jeelakarra-bellam/1.jpg','assets/events/jeelakarra-bellam/2.jpg'], name:'Jeelakarra Bellam', nameTe:'జీలకర్ర బెల్లం', descEn:'The couple places jeera-jaggery paste on each other\u2019s heads — an inseparable bond.', descTe:'వధూవరులు ఒకరిపై ఒకరు జీలకర్ర బెల్లం పెట్టుకునే ముఖ్య ఘట్టం.' },
+      { id:'talambralu', defaultPhotos:['assets/events/talambralu/1.jpg','assets/events/talambralu/2.jpg'], name:'Talambralu', nameTe:'తలంబ్రాలు', descEn:'The couple joyfully showers each other with turmeric-dyed rice.', descTe:'వధూవరులు ఆనందంగా తలంబ్రాలు పోసుకునే వేడుక.' },
+      { id:'muhurtham', defaultPhotos:['assets/events/muhurtham/1.jpg','assets/events/muhurtham/2.jpg'], name:'Wedding Muhurtham', nameTe:'వివాహ ముహూర్తం', descEn:'The main wedding ceremony at the auspicious muhurtham time.', descTe:'శుభ ముహూర్తంలో జరిగే ప్రధాన వివాహ వేడుక.' }
     ]},
     { label:'Wedding & post-wedding events', items:[
-      { id:'baraat', name:'Baraat / Groom\u2019s Procession', nameTe:'బారాత్ (ఊరేగింపు)', descEn:'The groom arrives in a joyful procession with music and dancing.', descTe:'వరుడు సంగీతం, నృత్యాలతో ఊరేగింపుగా వచ్చే వేడుక.' },
-      { id:'reception', name:'Wedding Reception', nameTe:'రిసెప్షన్ (విందు)', descEn:'Reception and dinner — meet, bless and celebrate with the couple.', descTe:'వధూవరులను ఆశీర్వదించి, విందులో పాల్గొనే వేడుక.' },
-      { id:'vidaai', name:'Vidaai', nameTe:'విదాయి (అప్పగింతలు)', descEn:'The emotional farewell as the bride leaves her parental home.', descTe:'వధువు తల్లిదండ్రుల ఇంటి నుండి వీడ్కోలు పొందే భావోద్వేగ ఘట్టం.' },
-      { id:'grihapravesham', name:'Grihapravesham', nameTe:'గృహప్రవేశం', descEn:'The bride\u2019s ceremonial first entry into her new home.', descTe:'వధువు కొత్త ఇంట్లోకి మొదటిసారి అడుగుపెట్టే వేడుక.' },
-      { id:'satyanarayana-vratham', name:'Satyanarayana Swamy Vratham', nameTe:'సత్యనారాయణ స్వామి వ్రతం', descEn:'The traditional Satyanarayana Swamy puja for the couple\u2019s prosperity and happiness.', descTe:'దంపతుల శ్రేయస్సు కోసం చేసే సత్యనారాయణ స్వామి వ్రతం.' },
-      { id:'post-wedding-lunch', name:'Post-Wedding Lunch', nameTe:'వివాహానంతర విందు', descEn:'A relaxed lunch with family and close friends after the wedding.', descTe:'వివాహం తర్వాత కుటుంబం, స్నేహితులతో జరిగే విందు.' },
-      { id:'family-meet', name:'Family Meet & Greet', nameTe:'కుటుంబ పరిచయం', descEn:'Both families meet, mingle and celebrate together.', descTe:'రెండు కుటుంబాలు కలిసి పరిచయం చేసుకునే వేడుక.' },
-      { id:'honeymoon-sendoff', name:'Honeymoon Send-off', nameTe:'హనీమూన్ వీడ్కోలు', descEn:'A cheerful send-off as the couple leaves for their honeymoon.', descTe:'దంపతులు హనీమూన్‌కు బయలుదేరేటప్పుడు ఇచ్చే వీడ్కోలు.' }
+      { id:'baraat', defaultPhotos:['assets/events/baraat/1.jpg','assets/events/baraat/2.jpg'], name:'Baraat / Groom\u2019s Procession', nameTe:'బారాత్ (ఊరేగింపు)', descEn:'The groom arrives in a joyful procession with music and dancing.', descTe:'వరుడు సంగీతం, నృత్యాలతో ఊరేగింపుగా వచ్చే వేడుక.' },
+      { id:'reception', defaultPhotos:['assets/events/reception/1.jpg','assets/events/reception/2.jpg'], name:'Wedding Reception', nameTe:'రిసెప్షన్ (విందు)', descEn:'Reception and dinner — meet, bless and celebrate with the couple.', descTe:'వధూవరులను ఆశీర్వదించి, విందులో పాల్గొనే వేడుక.' },
+      { id:'vidaai', defaultPhotos:['assets/events/vidaai/1.jpg','assets/events/vidaai/2.jpg'], name:'Vidaai', nameTe:'విదాయి (అప్పగింతలు)', descEn:'The emotional farewell as the bride leaves her parental home.', descTe:'వధువు తల్లిదండ్రుల ఇంటి నుండి వీడ్కోలు పొందే భావోద్వేగ ఘట్టం.' },
+      { id:'grihapravesham', defaultPhotos:['assets/events/grihapravesham/1.jpg','assets/events/grihapravesham/2.jpg'], name:'Grihapravesham', nameTe:'గృహప్రవేశం', descEn:'The bride\u2019s ceremonial first entry into her new home.', descTe:'వధువు కొత్త ఇంట్లోకి మొదటిసారి అడుగుపెట్టే వేడుక.' },
+      { id:'satyanarayana-vratham', defaultPhotos:['assets/events/satyanarayana-vratham/1.jpg','assets/events/satyanarayana-vratham/2.jpg'], name:'Satyanarayana Swamy Vratham', nameTe:'సత్యనారాయణ స్వామి వ్రతం', descEn:'The traditional Satyanarayana Swamy puja for the couple\u2019s prosperity and happiness.', descTe:'దంపతుల శ్రేయస్సు కోసం చేసే సత్యనారాయణ స్వామి వ్రతం.' },
+      { id:'post-wedding-lunch', defaultPhotos:['assets/events/post-wedding-lunch/1.jpg','assets/events/post-wedding-lunch/2.jpg'], name:'Post-Wedding Lunch', nameTe:'వివాహానంతర విందు', descEn:'A relaxed lunch with family and close friends after the wedding.', descTe:'వివాహం తర్వాత కుటుంబం, స్నేహితులతో జరిగే విందు.' },
+      { id:'family-meet', defaultPhotos:['assets/events/family-meet/1.jpg','assets/events/family-meet/2.jpg'], name:'Family Meet & Greet', nameTe:'కుటుంబ పరిచయం', descEn:'Both families meet, mingle and celebrate together.', descTe:'రెండు కుటుంబాలు కలిసి పరిచయం చేసుకునే వేడుక.' },
+      { id:'honeymoon-sendoff', defaultPhotos:['assets/events/honeymoon-sendoff/1.jpg','assets/events/honeymoon-sendoff/2.jpg'], name:'Honeymoon Send-off', nameTe:'హనీమూన్ వీడ్కోలు', descEn:'A cheerful send-off as the couple leaves for their honeymoon.', descTe:'దంపతులు హనీమూన్‌కు బయలుదేరేటప్పుడు ఇచ్చే వీడ్కోలు.' }
     ]}
   ];
   var EVENT_PRESETS = [];
@@ -2150,7 +2183,7 @@ table.tbl tr:hover td{background:#fffdf4}
         '<div><label>Google Maps link</label><input type="url" class="ev-maps" placeholder="https://maps.google.com/…" value="' + esc(ev.mapsLink) + '"></div>' +
       '</div>' +
       '<div class="ev-grid2">' +
-        '<div><label>Invitation image link (optional)</label><input type="url" class="ev-image" placeholder="https://… (image link)" value="' + esc(ev.image) + '"></div>' +
+        '<div><label>Invitation image link (optional — a built-in ceremony photo is used if left empty)</label><input type="url" class="ev-image" placeholder="https://… (image link)" value="' + esc(ev.image) + '"></div>' +
         '<div><label>Dress code (optional)</label><input type="text" class="ev-dress" placeholder="e.g. Yellow &amp; traditional" value="' + esc(ev.dressCode) + '"></div>' +
       '</div>' +
       '<div><label>Description (English)</label><textarea class="ev-descen" rows="2" placeholder="What happens at this event?">' + esc(ev.descEn) + '</textarea></div>' +
@@ -3166,7 +3199,15 @@ table.tbl tr:hover td{background:#fffdf4}
       var photos = mine.filter(function(it){ return it.type !== 'video'; });
       var vids = mine.filter(function(it){ return it.type === 'video'; });
       var h = '<div class="ev">';
+      /* Built-in default photos for library ceremonies: shown only when the
+         couple has not added their own image link for this event. The paths
+         come from the trusted preset library (never from user input), so
+         they are rendered directly instead of through safeUrl(). */
+      var defPhotos = [];
+      var pr = e.presetId ? presetById(e.presetId) : null;
+      if (pr && pr.defaultPhotos && pr.defaultPhotos.length) defPhotos = pr.defaultPhotos;
       var img = safeUrl(e.image);
+      if (!img && defPhotos.length) img = defPhotos[0];
       if (img) h += '<img class="ev-img" src="' + esc(img) + '" alt="' + esc(nm) + '" loading="lazy" onerror="this.style.display=\'none\'">';
       h += '<h3>' + esc(nm) + '</h3>';
       var when = evTimeText(e);
@@ -3176,6 +3217,7 @@ table.tbl tr:hover td{background:#fffdf4}
       if (e.dressCode) h += '<div class="dress">👗 Dress code: ' + esc(e.dressCode) + '</div>';
       if (safeUrl(e.mapsLink)) h += '<p style="margin-top:8px"><a href="' + esc(safeUrl(e.mapsLink)) + '" target="_blank" rel="noopener">📍 Get directions</a></p>';
       if (photos.length) h += '<div class="ev-photos">' + photos.map(function(it){ return '<img src="' + esc(safeUrl(driveThumb(it.url))) + '" alt="' + esc(it.caption || nm) + '" loading="lazy" onerror="this.style.display=\'none\'">'; }).join('') + '</div>';
+      else if (!safeUrl(e.image) && defPhotos.length) h += '<div class="ev-photos">' + defPhotos.map(function(p){ return '<img src="' + esc(p) + '" alt="' + esc(nm) + '" loading="lazy" onerror="this.style.display=\'none\'">'; }).join('') + '</div>';
       if (vids.length) h += vids.map(function(it){ return '<div style="margin-top:10px">' + mediaEmbedHtml(it) + '</div>'; }).join('');
       return h + '</div>';
     }).join('');
