@@ -523,7 +523,7 @@ Dashboard (**My Weddings → Edit → Wedding events & ceremonies**):
   Honeymoon Send-off). Picking a preset fills in the English name, the
   Telugu name and both descriptions — all still editable.
 - **Custom Event:** the last option in the same dropdown — for anything
-  else (Tamil, Kannada, North Indian, Muslim, Christian or family
+  else (Tamil, Kannada, North Indian, Christian or other family
   traditions). Type the names and descriptions yourself.
 - **Per event:** name (English + Telugu), description (English + Telugu),
   date, start time, end time, venue, Google Maps link, a separate
