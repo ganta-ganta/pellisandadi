@@ -1,0 +1,98 @@
+{
+ "engagement": [
+  "assets/events/engagement/1.jpg",
+  "assets/events/engagement/2.jpg"
+ ],
+ "roka": [
+  "assets/events/roka/1.jpg",
+  "assets/events/roka/2.jpg"
+ ],
+ "mehndi": [
+  "assets/events/mehndi/1.jpg",
+  "assets/events/mehndi/2.jpg"
+ ],
+ "haldi": [
+  "assets/events/haldi/1.jpg",
+  "assets/events/haldi/2.jpg"
+ ],
+ "sangeet": [
+  "assets/events/sangeet/1.jpg",
+  "assets/events/sangeet/2.jpg"
+ ],
+ "cocktail": [
+  "assets/events/cocktail/1.jpg",
+  "assets/events/cocktail/2.jpg"
+ ],
+ "welcome-dinner": [
+  "assets/events/welcome-dinner/1.jpg",
+  "assets/events/welcome-dinner/2.jpg"
+ ],
+ "bridal-shower": [
+  "assets/events/bridal-shower/1.jpg",
+  "assets/events/bridal-shower/2.jpg"
+ ],
+ "pellikuthuru": [
+  "assets/events/pellikuthuru/1.jpg",
+  "assets/events/pellikuthuru/2.jpg"
+ ],
+ "pellikoduku": [
+  "assets/events/pellikoduku/1.jpg",
+  "assets/events/pellikoduku/2.jpg"
+ ],
+ "mangala-snanam": [
+  "assets/events/mangala-snanam/1.jpg",
+  "assets/events/mangala-snanam/2.jpg"
+ ],
+ "ganesh-puja": [
+  "assets/events/ganesh-puja/1.jpg",
+  "assets/events/ganesh-puja/2.jpg"
+ ],
+ "kashi-yatra": [
+  "assets/events/kashi-yatra/1.jpg",
+  "assets/events/kashi-yatra/2.jpg"
+ ],
+ "jeelakarra-bellam": [
+  "assets/events/jeelakarra-bellam/1.jpg",
+  "assets/events/jeelakarra-bellam/2.jpg"
+ ],
+ "talambralu": [
+  "assets/events/talambralu/1.jpg",
+  "assets/events/talambralu/2.jpg"
+ ],
+ "muhurtham": [
+  "assets/events/muhurtham/1.jpg",
+  "assets/events/muhurtham/2.jpg"
+ ],
+ "baraat": [
+  "assets/events/baraat/1.jpg",
+  "assets/events/baraat/2.jpg"
+ ],
+ "reception": [
+  "assets/events/reception/1.jpg",
+  "assets/events/reception/2.jpg"
+ ],
+ "vidaai": [
+  "assets/events/vidaai/1.jpg",
+  "assets/events/vidaai/2.jpg"
+ ],
+ "grihapravesham": [
+  "assets/events/grihapravesham/1.jpg",
+  "assets/events/grihapravesham/2.jpg"
+ ],
+ "satyanarayana-vratham": [
+  "assets/events/satyanarayana-vratham/1.jpg",
+  "assets/events/satyanarayana-vratham/2.jpg"
+ ],
+ "post-wedding-lunch": [
+  "assets/events/post-wedding-lunch/1.jpg",
+  "assets/events/post-wedding-lunch/2.jpg"
+ ],
+ "family-meet": [
+  "assets/events/family-meet/1.jpg",
+  "assets/events/family-meet/2.jpg"
+ ],
+ "honeymoon-sendoff": [
+  "assets/events/honeymoon-sendoff/1.jpg",
+  "assets/events/honeymoon-sendoff/2.jpg"
+ ]
+}
