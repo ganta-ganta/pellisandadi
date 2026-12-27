@@ -1,0 +1,42 @@
+// ============================================================================
+// Pelli Sandadi — Firebase Storage Security Rules  (project: wedding-79927 — shared with Welcome Wedding)
+// NOTE: the current index.html does NOT upload any files (site photos are
+// embedded in the page, and customer gallery photos/videos are added by
+// pasting LINKS — YouTube, Vimeo, Google Drive, direct image/.mp4 URLs —
+// stored in Firestore under weddings/{id}/media), so Storage is not needed
+// today. Paste this file in
+// Firebase console → Storage → Rules ONLY if you enable Storage later for
+// customer photo/video uploads. Until then, Storage stays safely closed:
+// everything is denied except the future wedding-media path below, where the
+// wedding's owner (per Firestore) can upload, and the public can only read
+// media belonging to a PUBLISHED wedding.
+// ============================================================================
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() { return request.auth != null; }
+
+    function weddingData(weddingId) {
+      return firestore.get(/databases/(default)/documents/weddings/$(weddingId)).data;
+    }
+
+    // Future uploads: /weddings/{weddingId}/gallery|videos/{file}
+    match /weddings/{weddingId}/{kind}/{file} {
+      allow read: if weddingData(weddingId).published == true
+        || (isSignedIn() && weddingData(weddingId).ownerId == request.auth.uid);
+      allow write: if isSignedIn()
+        && weddingData(weddingId).ownerId == request.auth.uid
+        && kind in ['gallery', 'videos']
+        && request.resource.size < 25 * 1024 * 1024
+        && (request.resource.contentType.matches('image/.*')
+            || request.resource.contentType.matches('video/.*'));
+    }
+
+    // Everything else is denied.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

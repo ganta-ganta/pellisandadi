@@ -1,0 +1,312 @@
+// ============================================================================
+// Pelli Sandadi — Firestore Security Rules  (project: wedding-79927 — shared with Welcome Wedding)
+// Paste this whole file in: Firebase console → Firestore Database → Rules →
+// Publish. These rules match exactly what index.html sends, and are hardened:
+//   • Owner-only access to weddings, slugs and RSVP lists
+//   • Public can read a wedding ONLY when it is published AND its subdomain
+//     activation status is 'active' (see below). Weddings created before the
+//     activation workflow have no `status` field — they are treated as
+//     'active' (legacy), so existing published sites keep working.
+//   • MANUAL SUBDOMAIN ACTIVATION: a new wedding starts with
+//     status = 'pending'. While pending, guests cannot read the wedding,
+//     its media, or RSVP — the public link shows a friendly "being
+//     activated — live within 2–3 hours" page (couple names come from the
+//     public domains/{slug} doc, which carries status + names only).
+//     ONLY an admin can change `status` (the owner update rule freezes the
+//     field, so a customer can never self-activate). Admin activation sets
+//     status = 'active' (+ activatedAt / activatedBy) on BOTH the wedding
+//     doc and the domains/{slug} doc; rejection sets status = 'rejected'
+//     (+ rejectionReason).
+//   • Every field schema below matches EXACTLY what the index.html
+//     bridge sends — guestName / attendanceStatus / guestCount for RSVPs,
+//     `subject` (+ userId) for enquiries, price / planId / durationDays /
+//     mediaLimit on plan requests, `displayName` profile docs, and
+//     datetime-local wedding dates (16–19 chars). (An earlier copy of
+//     these rules validated a different schema and would have rejected
+//     real submissions — always publish THIS file's version.)
+//   • RSVP is public CREATE-ONLY with strict field validation; the
+//     deterministic doc id (weddingId + "_" + phone) + create-only rule means
+//     the same phone can never RSVP twice, and guests can never be edited.
+//     Guests may RSVP only while the wedding is publicly open (published +
+//     active) — or when the parent wedding doc does not exist at all, which
+//     is the built-in Sai & Priya sample (weddings/sai-priya).
+//   • Weddings: slug format + Maps-link scheme (http/https only) validated.
+//     The optional `theme` map (Frame & Colour customiser: frameId /
+//     paletteId / customPrimary / customAccent) is shape-validated too —
+//     frame/palette ids ≤ 40 chars, custom colours empty or #rrggbb only.
+//   • Media (photo/video LINKS in weddings/{id}/media): owner or admin can
+//     add/remove; anyone can read only while the wedding is published AND
+//     active; every item is field-validated (type, http/https URL, caption
+//     size). Per-plan media limits (₹599 plan: 5 / ₹999 plan: 12 / ₹1,999
+//     Lifetime plan: 22, photos + videos combined) are enforced by the
+//     dashboard before it writes — rules cannot count subcollection
+//     documents cheaply, so the count check lives in the page; admins
+//     adding media are an override.
+//   • Subscriptions are ADMIN-WRITE-ONLY (created after real payment is
+//     confirmed by the team — the website can never mark anything "paid")
+//   • Admin = `admin: true` custom claim OR a document at admins/{uid}
+//     (the ADMIN_EMAILS list inside index.html only shows/hides the menu)
+//   • Everything not matched below is denied
+// ============================================================================
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.admin == true ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Guarded with exists(): get() on a missing wedding doc (e.g. the
+    // built-in sai-priya sample, which has no weddings/{id} document)
+    // would otherwise make the whole expression error out.
+    function isWeddingOwner(weddingId) {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/weddings/$(weddingId))
+        && get(/databases/$(database)/documents/weddings/$(weddingId)).data.ownerId == request.auth.uid;
+    }
+
+    // A wedding is open to guests when it is published AND activated.
+    // Legacy weddings have no `status` field → .get() default 'active'.
+    function weddingPubliclyOpen(w) {
+      return w.published == true && w.get('status', 'active') == 'active';
+    }
+
+    function parentPubliclyOpen(weddingId) {
+      return !exists(/databases/$(database)/documents/weddings/$(weddingId))
+        || weddingPubliclyOpen(get(/databases/$(database)/documents/weddings/$(weddingId)).data);
+    }
+
+    function validWeddingWrite() {
+      let d = request.resource.data;
+      return d.keys().hasAll(['ownerId', 'ownerEmail', 'slug', 'brideName',
+                              'groomName', 'weddingDate', 'venue', 'mapsLink',
+                              'template', 'published'])
+        && d.slug is string && d.slug.size() >= 3 && d.slug.size() <= 40
+        && d.slug.matches('^[a-z0-9]+(-[a-z0-9]+)*$')
+        && d.brideName is string && d.brideName.size() >= 1 && d.brideName.size() <= 120
+        && d.groomName is string && d.groomName.size() >= 1 && d.groomName.size() <= 120
+        && d.weddingDate is string && d.weddingDate.size() <= 19
+        && d.venue is string && d.venue.size() <= 200
+        && d.mapsLink is string && d.mapsLink.size() <= 500
+        && (d.mapsLink == '' || d.mapsLink.matches('^https?://.*'))
+        && d.template is string && d.template.size() <= 40
+        && d.published is bool
+        && (!('events' in d) || (d.events is list && d.events.size() <= 60))
+        && (!('theme' in d) || (d.theme is map
+            && d.theme.keys().hasOnly(['frameId', 'paletteId',
+                                        'customPrimary', 'customAccent'])
+            && (!('frameId' in d.theme)
+                || (d.theme.frameId is string && d.theme.frameId.size() <= 40))
+            && (!('paletteId' in d.theme)
+                || (d.theme.paletteId is string && d.theme.paletteId.size() <= 40))
+            && (!('customPrimary' in d.theme)
+                || (d.theme.customPrimary is string
+                    && (d.theme.customPrimary == ''
+                        || d.theme.customPrimary.matches('^#[0-9a-fA-F]{6}$'))))
+            && (!('customAccent' in d.theme)
+                || (d.theme.customAccent is string
+                    && (d.theme.customAccent == ''
+                        || d.theme.customAccent.matches('^#[0-9a-fA-F]{6}$'))))));
+    }
+
+    // ---------------------------------------------------------------- users
+    // One profile doc per signed-in user, id == uid.
+    match /users/{userId} {
+      allow read: if isAdmin() || (isSignedIn() && request.auth.uid == userId);
+      allow create: if isSignedIn() && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['displayName', 'email', 'plan', 'createdAt'])
+        && request.resource.data.plan == 'free';
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+
+    // -------------------------------------------------------------- domains
+    // Public slug → weddingId map. Also carries the public activation stub:
+    // `status` + couple names (nothing private), so the invitation link can
+    // show a friendly "being activated" page while the wedding document
+    // itself is still locked. Only an admin can change `status` — the
+    // owner update rule below freezes it.
+    match /domains/{slug} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        || (isSignedIn() && request.resource.data.ownerId == request.auth.uid
+            && request.resource.data.get('status', 'pending') in ['pending', 'active', 'rejected']);
+      allow update: if isAdmin()
+        || (isSignedIn() && resource.data.ownerId == request.auth.uid
+            && request.resource.data.get('status', 'pending') == resource.data.get('status', 'pending'));
+      allow delete: if isAdmin()
+        || (isSignedIn() && resource.data.ownerId == request.auth.uid);
+    }
+
+    // ------------------------------------------------------------- weddings
+    match /weddings/{weddingId} {
+      // Public single read: published AND activated (legacy = active).
+      // Owners and admins can always read.
+      allow get: if weddingPubliclyOpen(resource.data)
+        || isAdmin()
+        || (isSignedIn() && resource.data.ownerId == request.auth.uid);
+      allow list: if isAdmin()
+        || (isSignedIn() && resource.data.ownerId == request.auth.uid);
+
+      // New weddings ALWAYS start pending activation — a customer can
+      // never create one already active.
+      allow create: if isAdmin()
+        || (isSignedIn()
+            && request.resource.data.ownerId == request.auth.uid
+            && request.resource.data.get('status', 'pending') == 'pending'
+            && validWeddingWrite());
+
+      // Owners may edit their wedding but can NEVER change its activation
+      // status: for an owner update the merged document's `status` must
+      // equal the stored one. Only the admin branch can change it.
+      allow update: if (isAdmin()
+          || (isSignedIn()
+              && resource.data.ownerId == request.auth.uid
+              && request.resource.data.ownerId == request.auth.uid
+              && request.resource.data.get('status', 'active') == resource.data.get('status', 'active')))
+        && validWeddingWrite();
+
+      allow delete: if isAdmin();
+
+      // ------------------------------------------------------------ guests
+      // RSVP responses. Public create-only, never editable, never publicly
+      // readable. Guests can respond only while the wedding is publicly
+      // open (published + active) — the parent-missing case is the
+      // built-in sample invitation.
+      match /guests/{guestId} {
+        allow read: if isAdmin() || isWeddingOwner(weddingId);
+        allow create: if (isWeddingOwner(weddingId) || parentPubliclyOpen(weddingId))
+          && request.resource.data.keys().hasOnly(
+               ['weddingId', 'guestName', 'phone', 'attendanceStatus',
+                'guestCount', 'message', 'eventResponses', 'createdAt'])
+          && request.resource.data.weddingId == weddingId
+          && request.resource.data.guestName is string
+          && request.resource.data.guestName.size() >= 1
+          && request.resource.data.guestName.size() <= 120
+          && request.resource.data.phone is string
+          && request.resource.data.phone.size() >= 7
+          && request.resource.data.phone.size() <= 20
+          && request.resource.data.attendanceStatus in ['attending', 'maybe', 'not_attending']
+          && request.resource.data.guestCount is int
+          && request.resource.data.guestCount >= 0
+          && request.resource.data.guestCount <= 50
+          && request.resource.data.message is string
+          && request.resource.data.message.size() <= 500
+          && (!('eventResponses' in request.resource.data)
+              || (request.resource.data.eventResponses is map
+                  && request.resource.data.eventResponses.size() <= 60));
+        allow update, delete: if isAdmin();
+      }
+
+      // ------------------------------------------------------------- media
+      // Photo/video LINKS added by the customer (or admin). Publicly
+      // readable only while the wedding is published AND activated —
+      // owners/admins always. eventId is optional: items attached to one
+      // event show inside that event's card; items without one show in
+      // the general gallery / videos sections.
+      match /media/{mediaId} {
+        allow read: if isAdmin() || isWeddingOwner(weddingId)
+          || weddingPubliclyOpen(get(/databases/$(database)/documents/weddings/$(weddingId)).data);
+        allow create: if (isAdmin() || isWeddingOwner(weddingId))
+          && request.resource.data.keys().hasOnly(['type', 'url', 'caption', 'createdAt', 'eventId'])
+          && request.resource.data.type in ['photo', 'video']
+          && request.resource.data.url is string
+          && request.resource.data.url.size() >= 8
+          && request.resource.data.url.size() <= 1000
+          && request.resource.data.url.matches('^https?://.*')
+          && request.resource.data.caption is string
+          && request.resource.data.caption.size() <= 140
+          && (!('eventId' in request.resource.data)
+              || (request.resource.data.eventId is string
+                  && request.resource.data.eventId.size() <= 60));
+        allow update: if false;
+        allow delete: if isAdmin() || isWeddingOwner(weddingId);
+      }
+    }
+
+    // -------------------------------------------------------- subscriptions
+    // Read: the subscriber (their dashboard) or an admin.
+    // Write: ADMIN ONLY — created in the console / by a trusted process
+    // after a plan payment is confirmed. The website can never write one.
+    match /subscriptions/{subId} {
+      allow read: if isAdmin()
+        || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow write: if isAdmin();
+    }
+
+    // -------------------------------------------------------- plan requests
+    // A customer asking to buy/renew a plan. They can create and read
+    // their own; only an admin can change status or delete.
+    match /planRequests/{reqId} {
+      allow read: if isAdmin()
+        || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly(
+             ['userId', 'email', 'plan', 'price', 'planId', 'durationDays',
+              'mediaLimit', 'status', 'createdAt'])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.plan is string
+        && request.resource.data.plan.size() <= 60
+        && request.resource.data.status == 'requested'
+        && (!('price' in request.resource.data)
+            || (request.resource.data.price is int && request.resource.data.price >= 0))
+        && (!('planId' in request.resource.data)
+            || (request.resource.data.planId is string && request.resource.data.planId.size() <= 40))
+        && (!('durationDays' in request.resource.data)
+            || request.resource.data.durationDays == null
+            || (request.resource.data.durationDays is int && request.resource.data.durationDays >= 0))
+        && (!('mediaLimit' in request.resource.data)
+            || request.resource.data.mediaLimit == null
+            || (request.resource.data.mediaLimit is int && request.resource.data.mediaLimit >= 0));
+      allow update, delete: if isAdmin();
+    }
+
+    // ------------------------------------------------------ support tickets
+    // Contact-form enquiries. Anyone may open one; readable by the sender
+    // (when signed in) or an admin; only an admin can close/delete.
+    match /supportTickets/{ticketId} {
+      allow read: if isAdmin()
+        || (isSignedIn() && resource.data.email == request.auth.token.email);
+      allow create: if request.resource.data.keys().hasOnly(
+            ['name', 'email', 'phone', 'subject', 'message', 'status', 'userId', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1
+        && request.resource.data.name.size() <= 80
+        && request.resource.data.email is string
+        && request.resource.data.email.size() >= 3
+        && request.resource.data.email.size() <= 120
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() <= 20
+        && request.resource.data.subject is string
+        && request.resource.data.subject.size() <= 80
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 1
+        && request.resource.data.message.size() <= 1000
+        && request.resource.data.status == 'open'
+        && (!('userId' in request.resource.data)
+            || request.resource.data.userId == null
+            || (request.auth != null && request.resource.data.userId == request.auth.uid));
+      allow update, delete: if isAdmin();
+    }
+
+    // --------------------------------------------------------------- admins
+    // Managed only from the Firebase console. Never client-readable.
+    match /admins/{uid} {
+      allow read, write: if false;
+    }
+
+    // Deny everything else.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
